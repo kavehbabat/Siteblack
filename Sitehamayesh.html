@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>کلنی اطلاع‌رسانی</title>
+<style>
+body{
+    font-family:tahoma;
+    background:#f4f4f4;
+    direction:rtl;
+    text-align:center;
+}
+.container{
+    width:90%;
+    max-width:400px;
+    margin:30px auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+input,button,textarea{
+    width:100%;
+    padding:10px;
+    margin:5px 0;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+button{
+    background:#2e86de;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+button:hover{
+    background:#1b4f72;
+}
+.message{
+    background:#eaf2f8;
+    padding:10px;
+    margin:5px 0;
+    border-radius:6px;
+}
+.admin-panel{
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="registerBox">
+<h3>ثبت‌نام</h3>
+<input type="text" id="rubikaId" placeholder="آی‌دی روبیکا">
+<button onclick="register()">ثبت‌نام</button>
+</div>
+
+<div class="container" id="userPanel" style="display:none;">
+<h3>اطلاع‌رسانی‌ها</h3>
+<div id="messages"></div>
+</div>
+
+<div class="container admin-panel" id="adminPanel">
+<h3>پنل مدیریت</h3>
+<textarea id="newMessage" placeholder="پیام جدید بنویس..."></textarea>
+<button onclick="addMessage()">ارسال اطلاع‌رسانی</button>
+</div>
+
+<script>
+const ADMIN_PASSWORD = "1234"; // رمز مدیریت رو عوض کن
+
+function register(){
+    let id = document.getElementById("rubikaId").value;
+    if(id === ""){
+        alert("آی‌دی رو وارد کن");
+        return;
+    }
+    localStorage.setItem("userId", id);
+    showUserPanel();
+}
+
+function showUserPanel(){
+    document.getElementById("registerBox").style.display="none";
+    document.getElementById("userPanel").style.display="block";
+    loadMessages();
+}
+
+function loadMessages(){
+    let messages = JSON.parse(localStorage.getItem("messages")) || [];
+    let box = document.getElementById("messages");
+    box.innerHTML="";
+    messages.forEach(msg=>{
+        box.innerHTML += `<div class="message">${msg}</div>`;
+    });
+}
+
+function addMessage(){
+    let text = document.getElementById("newMessage").value;
+    if(text==="") return;
+    let messages = JSON.parse(localStorage.getItem("messages")) || [];
+    messages.unshift(text);
+    localStorage.setItem("messages", JSON.stringify(messages));
+    document.getElementById("newMessage").value="";
+    loadMessages();
+}
+
+function adminLogin(){
+    let pass = prompt("رمز مدیریت رو وارد کن");
+    if(pass === ADMIN_PASSWORD){
+        document.getElementById("adminPanel").style.display="block";
+    }else{
+        alert("رمز اشتباهه");
+    }
+}
+
+window.onload = function(){
+    if(localStorage.getItem("userId")){
+        showUserPanel();
+    }
+}
+
+// برای ورود به پنل مدیریت، روی صفحه 5 بار کلیک کن
+let clickCount=0;
+document.body.addEventListener("click",function(){
+    clickCount++;
+    if(clickCount==5){
+        adminLogin();
+        clickCount=0;
+    }
+});
+</script>
+
+</body>
+</html>
